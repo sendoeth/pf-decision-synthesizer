@@ -1,0 +1,35 @@
+{
+  "config_version": "1.0.0",
+  "global_confidence_floor": 0.5,
+  "symbol_actions": {
+    "BTC": {
+      "action": "KEEP",
+      "confidence_floor": 0.5,
+      "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+    },
+    "ETH": {
+      "action": "KEEP",
+      "confidence_floor": 0.5,
+      "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+    },
+    "LINK": {
+      "action": "KEEP",
+      "confidence_floor": 0.5,
+      "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+    },
+    "SOL": {
+      "action": "INVERT",
+      "confidence_floor": 0.5,
+      "rationale": "Tuner recommends INVERT \u2014 anti-signal pattern detected (PR-09)"
+    }
+  },
+  "monitoring_thresholds": {
+    "accuracy_floor": 0.5,
+    "brier_ceiling": 0.25,
+    "karma_floor": 0.0,
+    "max_drawdown": -20.0,
+    "drift_alert_level": "MEDIUM"
+  },
+  "integration_mode": "FULL",
+  "abort_reason": null
+}

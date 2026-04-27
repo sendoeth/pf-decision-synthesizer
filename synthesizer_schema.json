@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sendoeth/pf-decision-synthesizer/blob/main/synthesizer_schema.json",
+  "title": "Consumer Decision Synthesis Report",
+  "description": "Schema for consumer-side decision synthesis that ingests 7 upstream reports and emits one auditable consumer_config.json with conflict detection, precedence resolution, stability scoring, and per-field audit trails.",
+  "type": "object",
+  "required": [
+    "schema_version", "meta", "upstream_reports", "conflicts",
+    "precedence_log", "consumer_config", "cross_report_agreement",
+    "stability_analysis", "position_sizing", "regime_overrides",
+    "audit_trail", "hash_chain", "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "meta": { "$ref": "#/$defs/report_meta" },
+    "upstream_reports": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/upstream_report_summary" },
+      "minProperties": 3
+    },
+    "conflicts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/conflict" }
+    },
+    "precedence_log": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/precedence_entry" },
+      "minItems": 1
+    },
+    "consumer_config": { "$ref": "#/$defs/consumer_config" },
+    "cross_report_agreement": { "$ref": "#/$defs/agreement_matrix" },
+    "stability_analysis": { "$ref": "#/$defs/stability_analysis" },
+    "position_sizing": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/position_sizing_entry" },
+      "minProperties": 1
+    },
+    "regime_overrides": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/regime_override" }
+    },
+    "audit_trail": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/audit_entry" },
+      "minItems": 1
+    },
+    "hash_chain": { "$ref": "#/$defs/hash_chain" },
+    "limitations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/limitation" },
+      "minItems": 6
+    }
+  },
+  "$defs": {
+    "report_meta": {
+      "type": "object",
+      "required": ["report_id", "generated_at", "generator_version", "content_hash", "upstream_count", "symbols", "conflict_count", "precedence_rules_applied"],
+      "additionalProperties": false,
+      "properties": {
+        "report_id": { "type": "string", "pattern": "^CDS-" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "generator_version": { "const": "1.0.0" },
+        "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "upstream_count": { "type": "integer", "minimum": 1 },
+        "symbols": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "conflict_count": { "type": "integer", "minimum": 0 },
+        "precedence_rules_applied": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "upstream_report_summary": {
+      "type": "object",
+      "required": ["report_type", "source_url", "ingested", "key_verdict", "key_metrics"],
+      "additionalProperties": false,
+      "properties": {
+        "report_type": {
+          "type": "string",
+          "enum": ["backtest", "tuner", "calibrator", "simulator", "drift_monitor", "trust_gateway", "acceptance_test"]
+        },
+        "source_url": { "type": "string" },
+        "fixture_path": { "type": ["string", "null"] },
+        "ingested": { "type": "boolean" },
+        "content_hash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "key_verdict": { "type": "string" },
+        "key_metrics": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "required": ["conflict_id", "dimension", "symbol", "side_a", "side_b", "severity", "resolution", "resolving_rule"],
+      "additionalProperties": false,
+      "properties": {
+        "conflict_id": { "type": "string", "pattern": "^CONF-" },
+        "dimension": {
+          "type": "string",
+          "enum": ["symbol_action", "confidence_floor", "verdict", "drift_status", "calibration_quality", "break_even", "position_weight"]
+        },
+        "symbol": { "type": ["string", "null"] },
+        "side_a": { "$ref": "#/$defs/conflict_side" },
+        "side_b": { "$ref": "#/$defs/conflict_side" },
+        "severity": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+        },
+        "resolution": { "type": "string" },
+        "resolving_rule": { "type": "string", "pattern": "^PR-" }
+      }
+    },
+    "conflict_side": {
+      "type": "object",
+      "required": ["source", "claim", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string" },
+        "claim": { "type": "string" },
+        "evidence": { "type": "string" }
+      }
+    },
+    "precedence_entry": {
+      "type": "object",
+      "required": ["rule_id", "rule_type", "description", "priority", "triggered", "affected_fields"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": { "type": "string", "pattern": "^PR-" },
+        "rule_type": {
+          "type": "string",
+          "enum": ["HARD_GATE", "FIRM_GATE", "SOFT_GATE"]
+        },
+        "description": { "type": "string" },
+        "priority": { "type": "integer", "minimum": 1 },
+        "triggered": { "type": "boolean" },
+        "affected_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "trigger_detail": { "type": ["string", "null"] }
+      }
+    },
+    "consumer_config": {
+      "type": "object",
+      "required": ["config_version", "global_confidence_floor", "symbol_actions", "monitoring_thresholds", "integration_mode"],
+      "additionalProperties": false,
+      "properties": {
+        "config_version": { "type": "string" },
+        "global_confidence_floor": { "type": "number", "minimum": 0, "maximum": 1 },
+        "symbol_actions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["action", "confidence_floor", "rationale"],
+            "additionalProperties": false,
+            "properties": {
+              "action": { "type": "string", "enum": ["KEEP", "INVERT", "DROP"] },
+              "confidence_floor": { "type": "number", "minimum": 0, "maximum": 1 },
+              "rationale": { "type": "string" }
+            }
+          },
+          "minProperties": 1
+        },
+        "monitoring_thresholds": { "$ref": "#/$defs/monitoring_thresholds" },
+        "integration_mode": {
+          "type": "string",
+          "enum": ["FULL", "CONSERVATIVE", "ABORT"]
+        },
+        "abort_reason": { "type": ["string", "null"] }
+      }
+    },
+    "monitoring_thresholds": {
+      "type": "object",
+      "required": ["accuracy_floor", "brier_ceiling", "karma_floor", "max_drawdown", "drift_alert_level"],
+      "additionalProperties": false,
+      "properties": {
+        "accuracy_floor": { "type": "number", "minimum": 0, "maximum": 1 },
+        "brier_ceiling": { "type": "number", "minimum": 0, "maximum": 1 },
+        "karma_floor": { "type": "number" },
+        "max_drawdown": { "type": "number", "maximum": 0 },
+        "drift_alert_level": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        }
+      }
+    },
+    "agreement_matrix": {
+      "type": "object",
+      "required": ["per_symbol", "overall_consensus"],
+      "additionalProperties": false,
+      "properties": {
+        "per_symbol": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["reports_with_opinion", "consensus_action", "agreement_score", "dissenting_reports"],
+            "additionalProperties": false,
+            "properties": {
+              "reports_with_opinion": { "type": "integer", "minimum": 0 },
+              "consensus_action": { "type": "string", "enum": ["KEEP", "INVERT", "DROP", "NO_CONSENSUS"] },
+              "agreement_score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "dissenting_reports": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "overall_consensus": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "stability_analysis": {
+      "type": "object",
+      "required": ["method", "leave_one_out_results", "overall_stability", "fragile_fields"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string" },
+        "leave_one_out_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["removed_report", "fields_changed", "config_diff"],
+            "additionalProperties": false,
+            "properties": {
+              "removed_report": { "type": "string" },
+              "fields_changed": { "type": "integer", "minimum": 0 },
+              "config_diff": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "overall_stability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fragile_fields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "position_sizing_entry": {
+      "type": "object",
+      "required": ["symbol", "weight", "rationale", "source_metrics"],
+      "additionalProperties": false,
+      "properties": {
+        "symbol": { "type": "string" },
+        "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rationale": { "type": "string" },
+        "source_metrics": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "regime_override": {
+      "type": "object",
+      "required": ["regime", "confidence_floor_override", "symbol_action_overrides", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "regime": { "type": "string" },
+        "confidence_floor_override": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "symbol_action_overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["KEEP", "INVERT", "DROP"]
+          }
+        },
+        "rationale": { "type": "string" }
+      }
+    },
+    "audit_entry": {
+      "type": "object",
+      "required": ["field_path", "value", "source_report", "source_field", "resolving_rule", "alternatives_considered"],
+      "additionalProperties": false,
+      "properties": {
+        "field_path": { "type": "string" },
+        "value": {},
+        "source_report": { "type": "string" },
+        "source_field": { "type": "string" },
+        "resolving_rule": { "type": ["string", "null"] },
+        "alternatives_considered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source", "value", "reason_rejected"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "type": "string" },
+              "value": {},
+              "reason_rejected": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "hash_chain": {
+      "type": "object",
+      "required": ["algorithm", "report_hash", "previous_report_hash", "chain_length", "upstream_hashes"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": { "const": "SHA-256" },
+        "report_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "previous_report_hash": { "type": ["string", "null"] },
+        "chain_length": { "type": "integer", "minimum": 1 },
+        "upstream_hashes": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "required": ["id", "description", "bias_direction", "bias_magnitude"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^L\\d+" },
+        "description": { "type": "string" },
+        "bias_direction": {
+          "type": "string",
+          "enum": ["OVERSTATED_CONFIDENCE", "UNDERSTATED_RISK", "INDETERMINATE", "OVERSTATED_PERFORMANCE"]
+        },
+        "bias_magnitude": {
+          "type": "string",
+          "enum": ["LOW", "MODERATE", "HIGH"]
+        }
+      }
+    }
+  }
+}

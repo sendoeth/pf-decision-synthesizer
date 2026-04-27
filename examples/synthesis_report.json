@@ -1,0 +1,614 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "report_id": "CDS-c1d559dde8d5",
+    "generated_at": "2026-04-27T00:12:01Z",
+    "generator_version": "1.0.0",
+    "content_hash": "ec22adcf3b7601e9f811d47feee6a3f522d485154a4d87f498d0a3cec6feffd0",
+    "upstream_count": 7,
+    "symbols": [
+      "BTC",
+      "ETH",
+      "LINK",
+      "SOL"
+    ],
+    "conflict_count": 3,
+    "precedence_rules_applied": 4
+  },
+  "upstream_reports": {
+    "backtest": {
+      "report_type": "backtest",
+      "source_url": "https://github.com/sendoeth/pf-consumer-backtest",
+      "fixture_path": "fixtures/backtest_report.json",
+      "ingested": true,
+      "content_hash": "ba90237868bb8e1c5910cf3fb866bc2bf296d0831c0b4532aaac361c62fd883c",
+      "key_verdict": "ADOPT",
+      "key_metrics": {
+        "overall_accuracy": 0,
+        "overall_karma": 0,
+        "best_strategy": null
+      }
+    },
+    "tuner": {
+      "report_type": "tuner",
+      "source_url": "https://github.com/sendoeth/pf-consumer-tuner",
+      "fixture_path": "fixtures/tuning_report.json",
+      "ingested": true,
+      "content_hash": "9ae18e3b329061ef2307f0d649f0c9c83c6047b307e9b386c255c52ec16a95ac",
+      "key_verdict": "TUNE",
+      "key_metrics": {
+        "confidence_floor": 0.52,
+        "projected_karma": 0.003552,
+        "improvement_pct": 139.83
+      }
+    },
+    "calibrator": {
+      "report_type": "calibrator",
+      "source_url": "https://github.com/sendoeth/pf-consumer-calibrator",
+      "fixture_path": "fixtures/calibration_report.json",
+      "ingested": true,
+      "content_hash": "280c4c952a7e60f62a4bbc6e79ad0ba8e8e6db1e8a5d1f5000beba7ddc27f7c2",
+      "key_verdict": "UNDIFFERENTIATED",
+      "key_metrics": {
+        "confidence_quality": "EXCELLENT",
+        "ece": 0.008156,
+        "trustworthy": true
+      }
+    },
+    "simulator": {
+      "report_type": "simulator",
+      "source_url": "https://github.com/sendoeth/pf-signal-simulator",
+      "fixture_path": "fixtures/simulation_report.json",
+      "ingested": true,
+      "content_hash": "09a99aca9b423fc7c66aafeea042e2c5b396b49795de8801a3d6ed2fe736cc14",
+      "key_verdict": "SIMULATED",
+      "key_metrics": {
+        "sweep_optimal_floor": 0.54,
+        "sweep_optimal_karma": 0.031375
+      }
+    },
+    "drift_monitor": {
+      "report_type": "drift_monitor",
+      "source_url": "https://github.com/sendoeth/pf-consumer-drift-monitor",
+      "fixture_path": "fixtures/drift_report.json",
+      "ingested": true,
+      "content_hash": "81cd33e7738b21516110b6c71615968feab5c7f87323b9f2093073074945b916",
+      "key_verdict": "LOW",
+      "key_metrics": {
+        "severity": "LOW",
+        "alert_count": 3,
+        "accuracy_delta": 0.090001
+      }
+    },
+    "trust_gateway": {
+      "report_type": "trust_gateway",
+      "source_url": "https://github.com/sendoeth/pf-trust-gateway",
+      "fixture_path": "fixtures/trust_evaluation.json",
+      "ingested": true,
+      "content_hash": "8ef55608c0a072efe8de05a0776cb10a53bc0d62bf187cf19d68dee991347910",
+      "key_verdict": "ADOPT_WITH_CAVEATS",
+      "key_metrics": {
+        "trust_score": 0.624588,
+        "grade": "C",
+        "risk_factor_count": 6
+      }
+    },
+    "acceptance_test": {
+      "report_type": "acceptance_test",
+      "source_url": "https://github.com/sendoeth/pf-acceptance-test",
+      "fixture_path": "fixtures/acceptance_report.json",
+      "ingested": true,
+      "content_hash": "952b0e21f606d2542f8e5566d83b02c2e73ef960724c77fd1e148305e6c7514f",
+      "key_verdict": "READY",
+      "key_metrics": {
+        "composite_score": 0.855003,
+        "grade": "A",
+        "checks_passed": 5,
+        "checks_total": 7
+      }
+    }
+  },
+  "conflicts": [
+    {
+      "conflict_id": "CONF-001",
+      "dimension": "confidence_floor",
+      "symbol": null,
+      "side_a": {
+        "source": "tuner",
+        "claim": "Confidence floor = 0.52",
+        "evidence": "Tuner threshold sweep optimal = 0.52"
+      },
+      "side_b": {
+        "source": "simulator",
+        "claim": "Sweep optimal confidence = 0.54",
+        "evidence": "2D parameter sweep found optimal karma at confidence_floor = 0.54"
+      },
+      "severity": "MEDIUM",
+      "resolution": "Use tuner floor 0.52 (1D validated) but note sweep alternative 0.54 (PR-11)",
+      "resolving_rule": "PR-11"
+    },
+    {
+      "conflict_id": "CONF-002",
+      "dimension": "calibration_quality",
+      "symbol": null,
+      "side_a": {
+        "source": "calibrator",
+        "claim": "Confidence values are UNDIFFERENTIATED \u2014 no discriminative power",
+        "evidence": "Confidence values provide negligible differentiation: 99.7% of signals fall in a narrow 0.50-0.58 band. Do NOT use confidence to filter or rank signals - it carries almost no discriminative information. Instead, filter by symbol-level accuracy and regime context. Monitor for future confidence spread improvements before relying on per-signal confidence."
+      },
+      "side_b": {
+        "source": "tuner",
+        "claim": "Confidence floor = 0.52 improves karma",
+        "evidence": "Tuner projects 140% karma improvement at floor 0.52"
+      },
+      "severity": "HIGH",
+      "resolution": "Set global confidence floor to 0.50 (effectively disabled) \u2014 calibrator UNDIFFERENTIATED overrides tuner floor (PR-06)",
+      "resolving_rule": "PR-06"
+    },
+    {
+      "conflict_id": "CONF-003",
+      "dimension": "verdict",
+      "symbol": null,
+      "side_a": {
+        "source": "trust_gateway",
+        "claim": "ADOPT_WITH_CAVEATS \u2014 caveats present",
+        "evidence": "Trust grade C, 6 risk factors"
+      },
+      "side_b": {
+        "source": "acceptance_test",
+        "claim": "READY \u2014 all preflight checks pass",
+        "evidence": "Grade A, 5/7 passed"
+      },
+      "severity": "LOW",
+      "resolution": "Proceed with FULL integration \u2014 acceptance READY overrides trust caveats (preflight > trust heuristic)",
+      "resolving_rule": "PR-10"
+    }
+  ],
+  "precedence_log": [
+    {
+      "rule_id": "PR-01",
+      "rule_type": "HARD_GATE",
+      "description": "Trust gateway AVOID \u2192 ABORT entire config. Producer is not safe to consume.",
+      "priority": 1,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.integration_mode",
+        "consumer_config.abort_reason"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-02",
+      "rule_type": "HARD_GATE",
+      "description": "Acceptance test NOT_READY \u2192 ABORT with remediation list.",
+      "priority": 2,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.integration_mode",
+        "consumer_config.abort_reason"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-03",
+      "rule_type": "HARD_GATE",
+      "description": "Acceptance test has hard gate failures \u2192 ABORT.",
+      "priority": 3,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.integration_mode",
+        "consumer_config.abort_reason"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-04",
+      "rule_type": "HARD_GATE",
+      "description": "Drift monitor CRITICAL severity \u2192 switch to CONSERVATIVE mode.",
+      "priority": 4,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.integration_mode",
+        "consumer_config.monitoring_thresholds"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-05",
+      "rule_type": "FIRM_GATE",
+      "description": "Drift monitor DEGRADED/HIGH \u2192 tighten monitoring thresholds.",
+      "priority": 5,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.monitoring_thresholds"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-06",
+      "rule_type": "FIRM_GATE",
+      "description": "Calibrator UNDIFFERENTIATED \u2192 confidence floor is meaningless; ignore tuner floor, set global to 0.50.",
+      "priority": 6,
+      "triggered": true,
+      "affected_fields": [
+        "consumer_config.global_confidence_floor"
+      ],
+      "trigger_detail": "Calibrator UNDIFFERENTIATED \u2192 floor reset from 0.52 to 0.50"
+    },
+    {
+      "rule_id": "PR-07",
+      "rule_type": "FIRM_GATE",
+      "description": "Backtest per-symbol accuracy < 50% \u2192 DROP that symbol (anti-signal).",
+      "priority": 7,
+      "triggered": true,
+      "affected_fields": [
+        "consumer_config.symbol_actions"
+      ],
+      "trigger_detail": "No symbols below 50%"
+    },
+    {
+      "rule_id": "PR-08",
+      "rule_type": "FIRM_GATE",
+      "description": "Simulator break-even UNVIABLE for follow_all \u2192 flag baseline risk.",
+      "priority": 8,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.monitoring_thresholds"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-09",
+      "rule_type": "SOFT_GATE",
+      "description": "Tuner recommends INVERT for symbol \u2192 apply unless backtest accuracy after inversion < 50%.",
+      "priority": 9,
+      "triggered": true,
+      "affected_fields": [
+        "consumer_config.symbol_actions"
+      ],
+      "trigger_detail": "Applied INVERT to: ['SOL']"
+    },
+    {
+      "rule_id": "PR-10",
+      "rule_type": "SOFT_GATE",
+      "description": "Trust gateway ADOPT_WITH_CAVEATS \u2192 apply CONSERVATIVE mode unless acceptance test is READY.",
+      "priority": 10,
+      "triggered": false,
+      "affected_fields": [
+        "consumer_config.integration_mode"
+      ],
+      "trigger_detail": null
+    },
+    {
+      "rule_id": "PR-11",
+      "rule_type": "SOFT_GATE",
+      "description": "Simulator parameter sweep optimal differs from tuner floor \u2192 use tuner floor (validated) but note sweep alternative.",
+      "priority": 11,
+      "triggered": true,
+      "affected_fields": [
+        "consumer_config.global_confidence_floor"
+      ],
+      "trigger_detail": "Sweep optimal 0.54 noted as alternative to tuner floor"
+    }
+  ],
+  "consumer_config": {
+    "config_version": "1.0.0",
+    "global_confidence_floor": 0.5,
+    "symbol_actions": {
+      "BTC": {
+        "action": "KEEP",
+        "confidence_floor": 0.5,
+        "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+      },
+      "ETH": {
+        "action": "KEEP",
+        "confidence_floor": 0.5,
+        "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+      },
+      "LINK": {
+        "action": "KEEP",
+        "confidence_floor": 0.5,
+        "rationale": "Default from tuner: KEEP | Overridden: calibrator UNDIFFERENTIATED (PR-06)"
+      },
+      "SOL": {
+        "action": "INVERT",
+        "confidence_floor": 0.5,
+        "rationale": "Tuner recommends INVERT \u2014 anti-signal pattern detected (PR-09)"
+      }
+    },
+    "monitoring_thresholds": {
+      "accuracy_floor": 0.5,
+      "brier_ceiling": 0.25,
+      "karma_floor": 0.0,
+      "max_drawdown": -20.0,
+      "drift_alert_level": "MEDIUM"
+    },
+    "integration_mode": "FULL",
+    "abort_reason": null
+  },
+  "cross_report_agreement": {
+    "per_symbol": {
+      "BTC": {
+        "reports_with_opinion": 4,
+        "consensus_action": "KEEP",
+        "agreement_score": 1.0,
+        "dissenting_reports": []
+      },
+      "ETH": {
+        "reports_with_opinion": 4,
+        "consensus_action": "KEEP",
+        "agreement_score": 1.0,
+        "dissenting_reports": []
+      },
+      "LINK": {
+        "reports_with_opinion": 4,
+        "consensus_action": "KEEP",
+        "agreement_score": 1.0,
+        "dissenting_reports": []
+      },
+      "SOL": {
+        "reports_with_opinion": 4,
+        "consensus_action": "NO_CONSENSUS",
+        "agreement_score": 0.5,
+        "dissenting_reports": [
+          "tuner",
+          "calibrator"
+        ]
+      }
+    },
+    "overall_consensus": 0.875
+  },
+  "stability_analysis": {
+    "method": "leave-one-out across upstream reports",
+    "leave_one_out_results": [
+      {
+        "removed_report": "backtest",
+        "fields_changed": 0,
+        "config_diff": []
+      },
+      {
+        "removed_report": "tuner",
+        "fields_changed": 1,
+        "config_diff": [
+          "symbol_actions.SOL.action"
+        ]
+      },
+      {
+        "removed_report": "calibrator",
+        "fields_changed": 1,
+        "config_diff": [
+          "global_confidence_floor"
+        ]
+      },
+      {
+        "removed_report": "simulator",
+        "fields_changed": 0,
+        "config_diff": []
+      },
+      {
+        "removed_report": "drift",
+        "fields_changed": 0,
+        "config_diff": []
+      },
+      {
+        "removed_report": "trust",
+        "fields_changed": 0,
+        "config_diff": []
+      },
+      {
+        "removed_report": "acceptance",
+        "fields_changed": 1,
+        "config_diff": [
+          "integration_mode"
+        ]
+      }
+    ],
+    "overall_stability": 0.961,
+    "fragile_fields": []
+  },
+  "position_sizing": {
+    "BTC": {
+      "symbol": "BTC",
+      "weight": 0.5227,
+      "rationale": "Edge-weighted: accuracy 55.9% \u2192 edge 5.9%. Action: KEEP.",
+      "source_metrics": {
+        "accuracy": 0.5586,
+        "edge_above_50pct": 0.0586,
+        "best_strategy_sharpe": 2.167811,
+        "max_drawdown": -12.578192,
+        "var_95": -6.051504
+      }
+    },
+    "ETH": {
+      "symbol": "ETH",
+      "weight": 0.3663,
+      "rationale": "Edge-weighted: accuracy 54.1% \u2192 edge 4.1%. Action: KEEP.",
+      "source_metrics": {
+        "accuracy": 0.5411,
+        "edge_above_50pct": 0.0411,
+        "best_strategy_sharpe": 2.167811,
+        "max_drawdown": -12.578192,
+        "var_95": -6.051504
+      }
+    },
+    "LINK": {
+      "symbol": "LINK",
+      "weight": 0.1109,
+      "rationale": "Edge-weighted: accuracy 51.2% \u2192 edge 1.2%. Action: KEEP.",
+      "source_metrics": {
+        "accuracy": 0.5124,
+        "edge_above_50pct": 0.0124,
+        "best_strategy_sharpe": 2.167811,
+        "max_drawdown": -12.578192,
+        "var_95": -6.051504
+      }
+    },
+    "SOL": {
+      "symbol": "SOL",
+      "weight": 0.0,
+      "rationale": "Edge-weighted: accuracy 47.1% \u2192 edge 0.0%. Action: INVERT.",
+      "source_metrics": {
+        "accuracy": 0.4714,
+        "edge_above_50pct": 0,
+        "best_strategy_sharpe": 2.167811,
+        "max_drawdown": -12.578192,
+        "var_95": -6.051504
+      }
+    }
+  },
+  "regime_overrides": {
+    "SYSTEMIC": {
+      "regime": "SYSTEMIC",
+      "confidence_floor_override": 0.5,
+      "symbol_action_overrides": {},
+      "rationale": "Current regime \u2014 config matches base. All 8,676 signals are SYSTEMIC regime."
+    },
+    "NEUTRAL": {
+      "regime": "NEUTRAL",
+      "confidence_floor_override": null,
+      "symbol_action_overrides": {},
+      "rationale": "No NEUTRAL regime data in current dataset (L08). Historical analysis suggests NEUTRAL/CRYPTO_LEADS is the only actionable combo (82% hit rate). If regime flips to NEUTRAL, consider tightening confidence floor and monitoring correlation structure changes."
+    },
+    "DIVERGENCE": {
+      "regime": "DIVERGENCE",
+      "confidence_floor_override": null,
+      "symbol_action_overrides": {},
+      "rationale": "No DIVERGENCE regime data in current dataset (L08). BTC/LINK decorrelation expected (historical correlation drops to 0.576). Symbol-specific performance may diverge \u2014 monitor per-symbol accuracy closely."
+    }
+  },
+  "audit_trail": [
+    {
+      "field_path": "consumer_config.symbol_actions.BTC.action",
+      "value": "KEEP",
+      "source_report": "tuner",
+      "source_field": "generated_config.symbol_actions.BTC",
+      "resolving_rule": null,
+      "alternatives_considered": []
+    },
+    {
+      "field_path": "consumer_config.symbol_actions.ETH.action",
+      "value": "KEEP",
+      "source_report": "tuner",
+      "source_field": "generated_config.symbol_actions.ETH",
+      "resolving_rule": null,
+      "alternatives_considered": []
+    },
+    {
+      "field_path": "consumer_config.symbol_actions.LINK.action",
+      "value": "KEEP",
+      "source_report": "tuner",
+      "source_field": "generated_config.symbol_actions.LINK",
+      "resolving_rule": null,
+      "alternatives_considered": []
+    },
+    {
+      "field_path": "consumer_config.symbol_actions.SOL.action",
+      "value": "INVERT",
+      "source_report": "tuner",
+      "source_field": "generated_config.symbol_actions.SOL",
+      "resolving_rule": null,
+      "alternatives_considered": []
+    },
+    {
+      "field_path": "consumer_config.global_confidence_floor",
+      "value": 0.52,
+      "source_report": "tuner",
+      "source_field": "generated_config.confidence_floor",
+      "resolving_rule": null,
+      "alternatives_considered": []
+    },
+    {
+      "field_path": "consumer_config.global_confidence_floor",
+      "value": 0.5,
+      "source_report": "calibrator",
+      "source_field": "verdict.overall_label",
+      "resolving_rule": "PR-06",
+      "alternatives_considered": [
+        {
+          "source": "tuner",
+          "value": 0.52,
+          "reason_rejected": "Calibrator UNDIFFERENTIATED \u2014 confidence has no discriminative power"
+        }
+      ]
+    },
+    {
+      "field_path": "consumer_config.symbol_actions.SOL.action",
+      "value": "INVERT",
+      "source_report": "tuner+backtest",
+      "source_field": "symbol_advisor + per_symbol accuracy",
+      "resolving_rule": "PR-07",
+      "alternatives_considered": [
+        {
+          "source": "backtest",
+          "value": "DROP",
+          "reason_rejected": "Tuner INVERT preferred over DROP for anti-signals"
+        }
+      ]
+    }
+  ],
+  "hash_chain": {
+    "algorithm": "SHA-256",
+    "report_hash": "ec22adcf3b7601e9f811d47feee6a3f522d485154a4d87f498d0a3cec6feffd0",
+    "previous_report_hash": null,
+    "chain_length": 1,
+    "upstream_hashes": {
+      "backtest": "ba90237868bb8e1c5910cf3fb866bc2bf296d0831c0b4532aaac361c62fd883c",
+      "tuner": "9ae18e3b329061ef2307f0d649f0c9c83c6047b307e9b386c255c52ec16a95ac",
+      "calibrator": "280c4c952a7e60f62a4bbc6e79ad0ba8e8e6db1e8a5d1f5000beba7ddc27f7c2",
+      "simulator": "09a99aca9b423fc7c66aafeea042e2c5b396b49795de8801a3d6ed2fe736cc14",
+      "drift_monitor": "81cd33e7738b21516110b6c71615968feab5c7f87323b9f2093073074945b916",
+      "trust_gateway": "8ef55608c0a072efe8de05a0776cb10a53bc0d62bf187cf19d68dee991347910",
+      "acceptance_test": "952b0e21f606d2542f8e5566d83b02c2e73ef960724c77fd1e148305e6c7514f"
+    }
+  },
+  "limitations": [
+    {
+      "id": "L01",
+      "description": "Synthesizer treats upstream reports as ground truth \u2014 garbage in, garbage out. No independent recomputation of upstream metrics.",
+      "bias_direction": "INDETERMINATE",
+      "bias_magnitude": "MODERATE"
+    },
+    {
+      "id": "L02",
+      "description": "Precedence rules are static and hand-coded \u2014 no data-driven weighting of which upstream report is most predictive of consumer outcomes.",
+      "bias_direction": "INDETERMINATE",
+      "bias_magnitude": "MODERATE"
+    },
+    {
+      "id": "L03",
+      "description": "Position sizing uses equal-risk heuristic from simulator Sharpe ratios \u2014 not a proper mean-variance or Kelly optimization.",
+      "bias_direction": "OVERSTATED_PERFORMANCE",
+      "bias_magnitude": "MODERATE"
+    },
+    {
+      "id": "L04",
+      "description": "Leave-one-out stability removes entire reports \u2014 does not capture sensitivity to small perturbations within a single upstream report.",
+      "bias_direction": "OVERSTATED_CONFIDENCE",
+      "bias_magnitude": "LOW"
+    },
+    {
+      "id": "L05",
+      "description": "Single-producer assumption \u2014 cross-report agreement is trivially high when all reports derive from the same signal stream.",
+      "bias_direction": "OVERSTATED_CONFIDENCE",
+      "bias_magnitude": "HIGH"
+    },
+    {
+      "id": "L06",
+      "description": "Upstream report staleness not enforced \u2014 synthesizer does not reject reports older than N days, which may mask producer degradation.",
+      "bias_direction": "UNDERSTATED_RISK",
+      "bias_magnitude": "MODERATE"
+    },
+    {
+      "id": "L07",
+      "description": "In-sample config \u2014 all upstream reports and the synthesizer itself operate on the same 25-day resolved dataset. Out-of-sample config may differ.",
+      "bias_direction": "OVERSTATED_PERFORMANCE",
+      "bias_magnitude": "HIGH"
+    },
+    {
+      "id": "L08",
+      "description": "Regime overrides are placeholders for single-regime dataset \u2014 SYSTEMIC-only data means regime-conditional variants are untestable.",
+      "bias_direction": "UNDERSTATED_RISK",
+      "bias_magnitude": "MODERATE"
+    }
+  ]
+}
